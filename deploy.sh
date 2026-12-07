@@ -1,22 +1,27 @@
 #!/usr/bin/env bash
-# 一键部署（在 Codespace 里运行）：./deploy.sh
-# 自动完成：下载数据包 → 生成分块 → 检查登录 → 建 KV → 上传数据 → 部署 → 自检。
+# 一键部署（在 Codespace 里运行）：./deploy.sh [qc-packs.zip 的路径]
+# 路径参数可省略，默认用脚本所在目录下的 qc-packs.zip。
+# 自动完成：检查数据包 → 生成分块 → 检查登录 → 建 KV → 上传数据 → 部署 → 自检。
+# 数据包 qc-packs.zip 由本仓库的 GitHub Actions「Build province index pack」生成：
+# 跑完后把产物下载到本目录，再运行本脚本（MontrealInsturance 已停维护，不再从那边下载）。
 # 中途只需配合一次 wrangler login 的浏览器授权。
 set -e
 cd "$(dirname "$0")"
 
-PACK_URL="https://daninmontreal.github.io/MontrealInsturance/qc-packs.zip"
-
-# 1) 数据包（已存在就跳过）
-if [ ! -f qc-packs.zip ]; then
-  echo "== 下载数据包（84 MB）…"
-  curl -L -o qc-packs.zip "$PACK_URL"
+# 1) 数据包（本仓库 Actions 构建；路径可由第一个参数指定，默认脚本所在目录）
+PACK="${1:-./qc-packs.zip}"
+if [ ! -f "$PACK" ]; then
+  echo "✗ 找不到数据包：$PACK"
+  echo "  先到 GitHub 仓库的 Actions 页跑一次「Build province index pack」，"
+  echo "  把产物 qc-packs.zip 下载下来，再重跑：./deploy.sh [它的路径]"
+  exit 1
 fi
+echo "== 数据包：$PACK"
 
 # 2) 生成分块（data/ 已生成就跳过）
 if [ -z "$(ls data/roll/*.txt 2>/dev/null)" ]; then
   echo "== 生成数据分块（约 1 分钟）…"
-  python3 prep/prep_data.py ./qc-packs.zip
+  python3 prep/prep_data.py "$PACK"
 fi
 
 # 3) wrangler 登录检查
