@@ -1,0 +1,103 @@
+# Province-wide index pack builder — hosted in the qc-lookup repo (Dawa, Dec 7)
+# Status: not yet run in Actions — first run should be the limit=2 smoke test.
+#
+# What it does (manual dispatch only):
+#   Runs tools/build_index_pack.py the same way Dawa runs it locally:
+#     python3 tools/build_index_pack.py --all --pause 1500 --zip --out packs
+#   i.e. all 1,105 Québec municipalities, roll + postal (RQA) together,
+#   one qc-packs.zip out. Uploads that zip as a run artifact.
+#
+# How to use:
+#   1. Copy this file to .github/workflows/build-index-pack.yml in the repo.
+#   2. Commit a copy of build_index_pack.py as tools/build_index_pack.py
+#      (same file, stdlib only — no extra dependencies).
+#   3. Actions tab → "Build province index pack" → Run workflow.
+#      First run: set limit to 2 (smoke test, 2 biggest cities only).
+#      Real run: leave limit at 0 (all cities). Postal-only refresh:
+#      set mode to postal-only (rebuilds only the RQA postal segment).
+#   4. Download qc-packs.zip from the run's artifacts and copy it into
+#      the web project (it is the same file the site's one-click button
+#      downloads from; keep the site's copy in sync).
+#
+# Notes / limits (read before first run):
+#   - RQA_CSV.zip (~822 MB) is cached by month (actions/cache, key
+#     rqa-YYYY-MM); a new month refetches the monthly RQA release.
+#     The builder itself also reuses the file when present, and resumes
+#     an interrupted download from RQA_CSV.zip.tmp.
+#   - The full run downloads ~1,105 MAMH roll XMLs; the builder retries
+#     failed cities once. Give it a long timeout (360 min here).
+#   - The --test-pc smoke check runs with continue-on-error: it is the
+#     same lookup used locally on Dec 4 (H4P 1C3 → 9 addresses), but it
+#     has not been run from inside Actions yet — check its log on the
+#     first real run; the artifact upload does not depend on it.
+#   - Artifacts expire after 90 days; for a durable copy, download the
+#     zip and commit it to the web repo / release as Dawa already does.
+#   - No secrets needed: all sources are public government data
+#     (MAMH roll XMLs, RQA address file).
+
+name: Build province index pack
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "full = roll + postal; postal-only = RQA postal segment only"
+        type: choice
+        options: [full, postal-only]
+        default: full
+      limit:
+        description: "Smoke test: build only the first N cities (0 = all 1,105)"
+        type: number
+        default: 0
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Month stamp for RQA cache key
+        id: rqa-month
+        run: echo "month=$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache RQA address file (monthly)
+        uses: actions/cache@v4
+        with:
+          path: packs/RQA_CSV.zip
+          key: rqa-${{ steps.rqa-month.outputs.month }}
+          restore-keys: |
+            rqa-
+
+      - name: Build province pack
+        run: |
+          mkdir -p packs
+          if [ "${{ inputs.mode }}" = "postal-only" ]; then
+            EXTRA="--postal-only"
+          else
+            EXTRA=""
+          fi
+          if [ "${{ inputs.limit }}" != "0" ]; then
+            EXTRA="$EXTRA --limit ${{ inputs.limit }}"
+          fi
+          python3 tools/build_index_pack.py --all --pause 1500 --zip --out packs $EXTRA
+
+      - name: Smoke-check postal lookup (same check as local, Dec 4)
+        continue-on-error: true
+        run: |
+          ls -lh packs/
+          unzip -l packs/qc-packs.zip | head -20
+          python3 tools/build_index_pack.py --test-pc "H4P 1C3" --out packs
+
+      - name: Upload qc-packs.zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: qc-packs
+          path: packs/qc-packs.zip
+          if-no-files-found: error
+          retention-days: 90
