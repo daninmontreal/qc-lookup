@@ -1,4 +1,4 @@
-# CourtiaQC 地址查询服务（Cloudflare Workers + KV）
+# CourtiaQC 地址查询服务（Cloudflare Workers + KV） (https://qc-lookup.daninmontreal.workers.dev)
 
 客户在 CourtiaQC 表单里输入邮编选地址、或输入地址，服务端查魁省公开评估卷，
 自动返回建造年份、建筑面积、层数、户数、占地、地块号、评估值，免去手填。
