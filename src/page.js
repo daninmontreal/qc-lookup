@@ -17,6 +17,7 @@ export const PAGE_HTML = `<!DOCTYPE html>
   .search button { font-size: 16px; padding: 12px 20px; border: 0; border-radius: 10px; background: #1a56db; color: #fff; cursor: pointer; }
   .search button:disabled { opacity: .55; }
   .hint { color: #8a93a5; font-size: 12px; margin-top: 8px; }
+  .src { color: #8a93a5; font-size: 12px; margin-top: 24px; line-height: 1.6; }
   #out { margin-top: 20px; }
   .card { background: #fff; border: 1px solid #e2e6ee; border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; }
   .clickable { cursor: pointer; }
@@ -42,6 +43,7 @@ export const PAGE_HTML = `<!DOCTYPE html>
   </div>
   <div class="hint">输邮编：列出该邮编的地址，点一个看数据。输地址：直接查评估卷。</div>
   <div id="out"></div>
+  <div class="src">数据来源：评估卷 — Ministère des Affaires municipales et de l'Habitation (MAMH)；地址 — Registre québécois des adresses (RQA)。均按魁北克政府开放数据许可使用。</div>
   <details id="rawbox" hidden><summary>原始返回 JSON</summary><pre id="raw"></pre></details>
 </div>
 <script>
@@ -102,7 +104,7 @@ function renderPostal(r, code) {
     });
   });
 }
-function fetchJson(url) { return fetch(url).then(function (res) { return res.json(); }); }
+function fetchJson(url) { return fetch(url, { cache: 'no-store' }).then(function (res) { return res.json(); }); }
 function doLookup(addr, cityCode) {
   goEl.disabled = true;
   outEl.innerHTML = '<div class="meta">查询中…</div>';
