@@ -7,6 +7,6 @@ for f in data/roll/*.txt data/postal/*.txt; do
   kind=$(basename "$(dirname "$f")")
   num=$(basename "$f" .txt)
   echo "上传 $kind:$num"
-  npx wrangler kv key put --binding QC "$kind:$num" --path "$f"
+  npx wrangler kv key put --remote --binding QC "$kind:$num" --path "$f"
 done
 echo "✓ 全部上传完成"

@@ -26,7 +26,7 @@ const env = {
 
 createServer(async (req, res) => {
   const url = new URL(req.url, 'http://127.0.0.1:8096');
-  const r = await worker.fetch(new Request(url, { method: req.method }), env);
+  const r = await worker.fetch(new Request(url, { method: req.method, headers: req.headers }), env);
   res.writeHead(r.status, Object.fromEntries(r.headers.entries()));
   res.end(await r.text());
 }).listen(8096, () => console.log('dev server on http://127.0.0.1:8096'));

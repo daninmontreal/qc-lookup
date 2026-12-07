@@ -83,7 +83,7 @@ export function parseAddressInput(text) {
   };
 }
 
-const TYPE_RE = /^(av|ave|avenue|r|rue|boul|boulevard|ch|chemin|rte|route|imp|impasse|pl|place|sq|cote|côte|cr|croissant|montee|montée|rang|allee|allée|promenade|terrasse|parc|cercle|cours|dr|drive|street|st)\.?\s+/i;
+const TYPE_RE = /^(av|ave|avenue|r|rue|boul|boulevard|ch|chem|chemin|rte|route|imp|impasse|pl|place|sq|cote|côte|cr|croissant|montee|montée|mtee|mtée|rang|rg|allee|allée|promenade|terrasse|parc|cercle|cours|dr|drive|street|st)\.?\s+/i;
 const CONN_RE = /^(du|de|des|la|le|les|d['’]|l['’])\s*/i;
 const DIR_TAIL_RE = /\s+(ouest|est|nord|sud|o|e|n|s)$/i;
 

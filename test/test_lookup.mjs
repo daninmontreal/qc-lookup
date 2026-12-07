@@ -66,5 +66,10 @@ console.log('   H3W0B3 count:', p.count);
 p = await lookupPostal(provider, 'XXX');
 check('postal bad code', !p.ok && p.reason === 'badcode', p);
 
+r = await lookupAddress(provider, '1768 Chem. Lucerne');
+check('Chem. abbreviation (Lucerne)', r.ok && r.info.year === '1952' && r.info.valTotal === '1269900', r);
+r = await lookupAddress(provider, '1768 Ch. Lucerne');
+check('Ch. abbreviation (Lucerne)', r.ok && r.info.valTotal === '1269900', r);
+
 console.log(fails ? ('FAILURES: ' + fails) : 'ALL PASS');
 process.exit(fails ? 1 : 0);
