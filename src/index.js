@@ -39,7 +39,7 @@ function json(req, obj, status = 200) {
     status,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'public, max-age=86400',
+      'Cache-Control': (obj && obj.ok === false) ? 'no-store' : 'public, max-age=86400',
       ...corsHeaders(req),
     },
   });
