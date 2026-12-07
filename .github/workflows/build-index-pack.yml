@@ -15,13 +15,16 @@
 #      First run: set limit to 2 (smoke test, 2 biggest cities only).
 #      Real run: leave limit at 0 (all cities). Postal-only refresh:
 #      set mode to postal-only (rebuilds only the RQA postal segment).
-#   4. Download qc-packs.zip from the run's artifacts and copy it into
-#      the web project (it is the same file the site's one-click button
-#      downloads from; keep the site's copy in sync).
+#   4. Download qc-packs.zip from the run's artifacts. Use it to import
+#      into the intake extension/userscript directly; for a qc-lookup
+#      service data refresh, put it in this repo's root and run
+#      ./deploy.sh there (MontrealInsturance is retired — the pack is
+#      no longer published to the web repo).
 #
 # Notes / limits (read before first run):
 #   - RQA_CSV.zip (~822 MB) is cached by month (actions/cache, key
-#     rqa-YYYY-MM); a new month refetches the monthly RQA release.
+#     rqa-YYYY-MM, NO restore-keys fallback): runs within a month reuse
+#     the cache; a new month always refetches the monthly RQA release.
 #     The builder itself also reuses the file when present, and resumes
 #     an interrupted download from RQA_CSV.zip.tmp.
 #   - The full run downloads ~1,105 MAMH roll XMLs; the builder retries
@@ -30,8 +33,9 @@
 #     same lookup used locally on Dec 4 (H4P 1C3 → 9 addresses), but it
 #     has not been run from inside Actions yet — check its log on the
 #     first real run; the artifact upload does not depend on it.
-#   - Artifacts expire after 90 days; for a durable copy, download the
-#     zip and commit it to the web repo / release as Dawa already does.
+#   - Artifacts expire after 90 days. The pack is a regenerable build
+#     product: it is not committed to git; rerun this workflow for a
+#     fresh one.
 #   - No secrets needed: all sources are public government data
 #     (MAMH roll XMLs, RQA address file).
 
@@ -71,8 +75,6 @@ jobs:
         with:
           path: packs/RQA_CSV.zip
           key: rqa-${{ steps.rqa-month.outputs.month }}
-          restore-keys: |
-            rqa-
 
       - name: Build province pack
         run: |
