@@ -59,10 +59,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
@@ -71,7 +71,7 @@ jobs:
         run: echo "month=$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
 
       - name: Cache RQA address file (monthly)
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: packs/RQA_CSV.zip
           key: rqa-${{ steps.rqa-month.outputs.month }}
@@ -97,7 +97,7 @@ jobs:
           python3 tools/build_index_pack.py --test-pc "H4P 1C3" --out packs
 
       - name: Upload qc-packs.zip
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: qc-packs
           path: packs/qc-packs.zip
