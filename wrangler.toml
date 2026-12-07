@@ -1,0 +1,9 @@
+name = "qc-lookup"
+main = "src/index.js"
+compatibility_date = "2026-01-15"
+workers_dev = true
+
+# 部署前先建 KV 并把 id 填到下面（命令：npx wrangler kv namespace create QC）
+[[kv_namespaces]]
+binding = "QC"
+id = "84f41e95822c4f46b5d61571a199fa30"

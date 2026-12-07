@@ -1,0 +1,4 @@
+# 部署时自动生成，不用传 GitHub
+data/
+__pycache__/
+*.pyc
